@@ -1,0 +1,41 @@
+{
+  "name": "aws-region-migration-suite",
+  "displayName": "AWS Region Migration Assessment Suite",
+  "version": "1.0.0",
+  "description": "Evaluate feasibility, service readiness, and resource impact of AWS region migrations",
+  "tools": [
+    "analyze_service_parity",
+    "generate_parity_report",
+    "assess_migration_impact",
+    "generate_impact_report",
+    "generate_migration_report"
+  ],
+  "transport": ["stdio", "streamable-http"],
+  "entrypoint": "python -m src",
+  "requires": {
+    "python": ">=3.10"
+  },
+  "installation": {
+    "pip": "pip install -e '.[dev]'",
+    "dependencies": [
+      "mcp>=1.0.0",
+      "boto3>=1.35.0",
+      "pydantic>=2.0.0",
+      "pyyaml>=6.0"
+    ]
+  },
+  "mcpConfig": {
+    "stdio": {
+      "command": "python",
+      "args": ["-m", "src"]
+    },
+    "http": {
+      "command": "python",
+      "args": ["-m", "src", "--transport", "http"],
+      "env": {
+        "MCP_HTTP_HOST": "0.0.0.0",
+        "MCP_HTTP_PORT": "8000"
+      }
+    }
+  }
+}

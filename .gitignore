@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Testing
+.pytest_cache/
+.hypothesis/
+
+# Kiro credentials (NEVER push these)
+.kiro/settings/
+
+# Generated reports (contain account-specific resource IDs)
+reports/
+
+# OS
+.DS_Store

@@ -1,0 +1,174 @@
+# Curated feature availability data for features that cannot be detected
+# via any AWS API. Entries here supplement the Layer 3 API probes.
+#
+# Schema:
+#   service:           AWS service name
+#   feature:           Feature name
+#   available_regions: List of region codes where the feature is available
+#   source_url:        Documentation URL for verification
+#   last_verified:     ISO date of last manual verification
+
+metadata:
+  last_reviewed: "2026-03-25"
+  next_review: "2026-04-25"
+
+features:
+  - service: "API Gateway"
+    feature: "HTTP APIs (API Gateway v2)"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-1
+      - us-west-2
+      - eu-west-1
+      - eu-west-2
+      - eu-west-3
+      - eu-central-1
+      - eu-north-1
+      - ap-northeast-1
+      - ap-northeast-2
+      - ap-southeast-1
+      - ap-southeast-2
+      - ap-south-1
+      - sa-east-1
+      - ca-central-1
+      - me-south-1
+      - af-south-1
+    source_url: "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html"
+    last_verified: "2026-03-25"
+
+  - service: "API Gateway"
+    feature: "WebSockets API"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-1
+      - us-west-2
+      - eu-west-1
+      - eu-west-2
+      - eu-west-3
+      - eu-central-1
+      - eu-north-1
+      - ap-northeast-1
+      - ap-northeast-2
+      - ap-northeast-3
+      - ap-southeast-1
+      - ap-southeast-2
+      - ap-south-1
+      - sa-east-1
+      - ca-central-1
+      - me-south-1
+      - af-south-1
+    source_url: "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api.html"
+    last_verified: "2026-03-26"
+
+  # Lambda ESM source types — curated because the API probe technique
+  # (CreateEventSourceMapping with fake ARNs) returns AccessDeniedException
+  # in most accounts, which is ambiguous and can't confirm availability.
+  # These entries provide ground truth for regions where ESM integrations
+  # are confirmed available.
+
+  - service: "Lambda"
+    feature: "ESM — Amazon MSK"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-1
+      - us-west-2
+      - eu-west-1
+      - eu-west-2
+      - eu-west-3
+      - eu-central-1
+      - eu-north-1
+      - ap-northeast-1
+      - ap-northeast-2
+      - ap-southeast-1
+      - ap-southeast-2
+      - ap-south-1
+      - sa-east-1
+      - ca-central-1
+      - me-south-1
+      - af-south-1
+    source_url: "https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html"
+    last_verified: "2026-03-26"
+
+  - service: "Lambda"
+    feature: "ESM — Amazon MQ"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-1
+      - us-west-2
+      - eu-west-1
+      - eu-west-2
+      - eu-west-3
+      - eu-central-1
+      - eu-north-1
+      - ap-northeast-1
+      - ap-northeast-2
+      - ap-southeast-1
+      - ap-southeast-2
+      - ap-south-1
+      - sa-east-1
+      - ca-central-1
+      - me-south-1
+      - af-south-1
+    source_url: "https://docs.aws.amazon.com/lambda/latest/dg/with-mq.html"
+    last_verified: "2026-03-26"
+
+  - service: "Lambda"
+    feature: "SnapStart"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-2
+      - eu-west-1
+      - eu-central-1
+      - ap-northeast-1
+      - ap-southeast-1
+    source_url: "https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html"
+    last_verified: "2026-03-25"
+
+  - service: "ECS"
+    feature: "Service Connect"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-1
+      - us-west-2
+      - eu-west-1
+      - eu-west-2
+      - eu-west-3
+      - eu-central-1
+      - eu-north-1
+      - ap-northeast-1
+      - ap-northeast-2
+      - ap-southeast-1
+      - ap-southeast-2
+      - ap-south-1
+      - sa-east-1
+      - ca-central-1
+    source_url: "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect.html"
+    last_verified: "2026-03-25"
+
+  - service: "S3"
+    feature: "S3 Object Lambda"
+    available_regions:
+      - us-east-1
+      - us-east-2
+      - us-west-1
+      - us-west-2
+      - eu-west-1
+      - eu-west-2
+      - eu-west-3
+      - eu-central-1
+      - eu-north-1
+      - ap-northeast-1
+      - ap-northeast-2
+      - ap-southeast-1
+      - ap-southeast-2
+      - ap-south-1
+      - sa-east-1
+      - ca-central-1
+    source_url: "https://docs.aws.amazon.com/AmazonS3/latest/userguide/transforming-objects.html"
+    last_verified: "2026-03-25"

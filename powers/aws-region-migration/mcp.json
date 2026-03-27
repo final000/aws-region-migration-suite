@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aws-region-migration": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/final000/aws-region-migration-suite", "aws-region-migration"]
+    }
+  }
+}
