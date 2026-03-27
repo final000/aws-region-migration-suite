@@ -47,6 +47,15 @@ cd aws-region-migration-suite
 pip install -e '.[dev]'
 ```
 
+## Agent Instructions
+
+When a user asks for a migration assessment:
+1. Use `generate_migration_report`, `generate_parity_report`, or `generate_impact_report` — these return concise formatted summaries instead of raw JSON. Avoid calling `analyze_service_parity` or `assess_migration_impact` directly unless the user specifically asks for raw data.
+2. Always save the final report as a markdown file in the workspace (e.g., `reports/migration_report_{source}_{target}.md`) so the user can read it as a formatted document.
+3. If you must call a raw data tool (`analyze_service_parity`, `assess_migration_impact`), save the JSON output to a file immediately (e.g., `reports/parity_data_{source}_{target}.json`) and summarize the key numbers in chat. Do not keep the full JSON in the conversation — it will exhaust the context window.
+4. For `generate_migration_report`, the response can also be large. Save it to a file first, then summarize the executive summary and readiness score in chat.
+5. When the user wants full resource-level detail, call `generate_impact_report` separately and save it as a second file (e.g., `reports/impact_report_{source}_{target}.md`). This contains the complete resource list with per-resource classification, remediation, and readiness breakdown by service. Point the user to this file for the full picture.
+
 ## Common Workflows
 
 ### Quick Migration Check
