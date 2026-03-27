@@ -29,3 +29,9 @@ aws-region-migration = "src.__main__:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/tools/parity_analyzer/feature_overrides.yaml" = "src/tools/parity_analyzer/feature_overrides.yaml"
