@@ -1,12 +1,130 @@
-# AWS Region Migration Assessment Suite
+---
+name: "aws-region-migration"
+displayName: "AWS Region Migration Assessment"
+description: "Evaluate feasibility, service readiness, and resource impact of AWS region migrations. Uses a five-layer detection strategy to compare service parity, inventory resources, and produce consolidated migration readiness reports."
+keywords: ["aws", "region", "migration", "parity", "impact-assessment"]
+author: "ythanit"
+---
 
-MCP-based tools for evaluating AWS region migration feasibility, service readiness, and resource impact.
+# AWS Region Migration Assessment
 
-## Tools
+## Overview
+
+An MCP-powered tool suite for assessing AWS region migrations. It answers the key question: "Can I move my workloads from region A to region B, and what will break?"
+
+The suite uses a five-layer detection strategy to compare service and feature availability between regions, inventories your actual AWS resources, classifies each as blocked/impacted/safe, and produces a consolidated migration readiness report with a numerical score.
+
+Three tools ship in v1:
+- Parity Analyzer — compares service/feature availability across regions
+- Impact Assessor — inventories resources and cross-references against parity gaps
+- Report Generator — consolidates everything into a migration readiness report
+
+## Available Steering Files
+
+- **migration-workflow** — Full step-by-step migration assessment workflow, readiness score interpretation, and decision framework
+- **parity-analysis** — Deep dive into the five-layer detection strategy, check levels, cross-validation, confidence indicators, and curated overrides
+- **impact-assessment** — Resource discovery tiers, classification logic, readiness score formula, dependency analysis, and IAM permissions
+
+Call `readSteering` to access specific guides as needed.
+
+## Onboarding
+
+### Prerequisites
+
+- Python 3.10+ and `uv` installed ([install uv](https://docs.astral.sh/uv/getting-started/installation/))
+- AWS credentials configured (IAM user or assumed role with read access)
+- Required AWS permissions: `config:*`, `resource-explorer-2:*`, `ssm:GetParametersByPath`, `ec2:Describe*`, `pricing:GetProducts`, `sts:GetCallerIdentity`
+
+### Installation
+
+Install this power in Kiro and the MCP server runs automatically via `uvx` from GitHub — no manual clone or pip install needed.
+
+For local development:
+
+```bash
+git clone https://github.com/final000/aws-region-migration-suite.git
+cd aws-region-migration-suite
+pip install -e '.[dev]'
+```
+
+## Common Workflows
+
+### Quick Migration Check
+
+Just want to know if a migration is feasible? One tool does it all:
+
+```
+generate_migration_report(
+    source_region="us-east-1",
+    target_region="ap-southeast-7"
+)
+```
+
+This auto-runs parity analysis and impact assessment, then produces a consolidated report with a readiness score.
+
+### Step-by-Step Analysis
+
+For more control, run each stage independently:
+
+1. Check service parity:
+```
+analyze_service_parity(
+    source_region="us-east-1",
+    target_region="ap-southeast-7",
+    check_level="feature"
+)
+```
+
+2. Assess resource impact:
+```
+assess_migration_impact(
+    source_region="us-east-1",
+    target_region="ap-southeast-7"
+)
+```
+
+3. Generate a human-readable report:
+```
+generate_impact_report(
+    source_region="us-east-1",
+    target_region="ap-southeast-7"
+)
+```
+
+### Scoped Analysis
+
+Filter to specific services when you only care about a subset:
+
+```
+analyze_service_parity(
+    source_region="us-east-1",
+    target_region="eu-west-1",
+    services_filter=["Amazon EC2", "AWS Lambda", "Amazon S3"]
+)
+```
+
+### Deep Dependency Analysis
+
+Enable cross-resource dependency scanning (slower but thorough):
+
+```
+assess_migration_impact(
+    source_region="us-east-1",
+    target_region="ap-southeast-7",
+    include_dependencies=true
+)
+```
+
+## Tool Reference
 
 ### `analyze_service_parity`
 
-Compare AWS service and feature availability between two regions using a five-layer detection strategy.
+Compare service and feature availability between two regions using five detection layers:
+- Layer 0: AWS Knowledge MCP (cross-validation baseline)
+- Layer 1: SSM Parameter Store (service-level)
+- Layer 2: botocore endpoints (sub-service/API-level)
+- Layer 3: Service-specific APIs + curated overrides (feature-level)
+- Layer 4: Pricing API (SKU/instance-type level)
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
@@ -15,25 +133,21 @@ Compare AWS service and feature availability between two regions using a five-la
 | `check_level` | string | no | `"feature"` | `"service"`, `"feature"`, or `"sku"` |
 | `services_filter` | string[] | no | all | Restrict to specific services |
 
-Returns structured JSON with gaps grouped by detection layer, summary counts, stale overrides, and cross-validation discrepancies.
-
 ### `generate_parity_report`
 
 Runs parity analysis and returns a formatted markdown report. Same parameters as `analyze_service_parity`.
 
 ### `assess_migration_impact`
 
-Inventory resources in the source region and classify each as blocked, impacted, or safe based on parity gaps.
+Inventory resources in the source region and classify each as blocked, impacted, or safe.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `source_region` | string | yes | — | Region where workloads currently run |
 | `target_region` | string | yes | — | Region to evaluate |
-| `parity_data` | object | no | — | Output from `analyze_service_parity`. Auto-runs if omitted |
+| `parity_data` | object | no | — | Output from `analyze_service_parity` (auto-runs if omitted) |
 | `resource_filters` | object | no | — | Filter by `tags`, `services`, or `exclude_resource_types` |
-| `include_dependencies` | boolean | no | `true` | Analyze cross-resource dependencies |
-
-Returns classified resources with readiness score. Discovery uses AWS Config, Resource Explorer, or direct API fallback depending on what's available.
+| `include_dependencies` | boolean | no | `false` | Analyze cross-resource dependencies |
 
 ### `generate_impact_report`
 
@@ -44,59 +158,74 @@ Runs impact assessment and returns a formatted markdown report.
 | `source_region` | string | yes | — | Region where workloads currently run |
 | `target_region` | string | yes | — | Region to evaluate |
 | `resource_filters` | object | no | — | Filter by `tags`, `services`, or `exclude_resource_types` |
-| `include_dependencies` | boolean | no | `true` | Analyze cross-resource dependencies |
+| `include_dependencies` | boolean | no | `false` | Analyze cross-resource dependencies |
 
 ### `generate_migration_report`
 
-Produce a consolidated migration readiness report combining parity and impact data with AI-enriched narratives.
+Consolidated migration readiness report combining all analyses.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `source_region` | string | yes | — | Region where workloads currently run |
 | `target_region` | string | yes | — | Region to evaluate |
-| `cost_data` | object | no | `null` | Reserved for future Cost Comparator output |
-| `parity_data` | object | no | — | Output from `analyze_service_parity`. Auto-runs if omitted |
-| `impact_data` | object | no | — | Output from `assess_migration_impact`. Auto-runs if omitted |
+| `cost_data` | object | no | `null` | Reserved for future Cost Comparator |
+| `parity_data` | object | no | — | Output from `analyze_service_parity` (auto-runs if omitted) |
+| `impact_data` | object | no | — | Output from `assess_migration_impact` (auto-runs if omitted) |
 | `audience` | string | no | `"both"` | `"executive"`, `"technical"`, or `"both"` |
 
-Returns a consolidated report with sections: Executive Summary, Service Gap Analysis, Resource Impact, Recommendations, and Migration Readiness. Audience parameter controls detail level.
+## Troubleshooting
 
-## Typical Workflow
+### AWS Credential Errors
 
-1. Run `analyze_service_parity` to identify gaps between regions
-2. Run `assess_migration_impact` to classify your resources against those gaps
-3. Use `generate_impact_report` for a human-readable summary
+**Problem:** Tool returns "AWS credential error"
+**Solution:**
+1. Verify credentials are configured: `aws sts get-caller-identity`
+2. Check that the IAM role/user has the required read permissions
+3. If using temporary credentials, ensure they haven't expired
 
-The Impact Assessor auto-invokes the Parity Analyzer when `parity_data` is omitted, so step 2 alone covers both.
+### Slow Execution
 
-For a full consolidated report, use `generate_migration_report` — it auto-runs both upstream tools if their data isn't provided.
+**Problem:** Analysis takes a long time
+**Cause:** Dependency analysis is enabled, or the account has many resources
+**Solution:**
+- Set `include_dependencies=false` (the default) for faster runs
+- Use `services_filter` to scope to specific services
+- Use `check_level="service"` instead of `"feature"` for a quicker but less detailed scan
 
-## Installation
+### Empty or Missing Resources
 
-```bash
-pip install -e '.[dev]'
-```
+**Problem:** Impact assessment finds fewer resources than expected
+**Cause:** Resource Explorer may not be enabled, or AWS Config isn't recording
+**Solution:**
+- Enable Resource Explorer in the source region
+- Verify AWS Config is recording resources
+- The tool falls back to direct API calls if neither is available, but coverage may be limited
 
-## Running the MCP Server
+### MCP Server Won't Start
 
-```bash
-# stdio transport (default — for Kiro, Claude Code, etc.)
-python -m src
+**Problem:** `python -m src` fails
+**Solution:**
+1. Verify Python 3.10+: `python --version`
+2. Install dependencies: `pip install -e '.[dev]'`
+3. Check for import errors in the output
 
-# streamable HTTP transport (for remote clients)
-python -m src --transport http --host 0.0.0.0 --port 8000
-```
+## Best Practices
 
-### MCP Config (Kiro / Claude Code)
+- Start with `generate_migration_report` for a full picture before diving into individual tools
+- Use `check_level="feature"` (the default) for the best balance of depth and speed
+- Run without `include_dependencies` first, then enable it for a thorough follow-up
+- Filter by services when you know which workloads you're migrating
+- Re-run periodically as AWS launches new services in target regions
 
-```json
-{
-  "mcpServers": {
-    "aws-region-migration": {
-      "command": "python",
-      "args": ["-m", "src"],
-      "cwd": "/path/to/aws-region-migration-suite"
-    }
-  }
-}
-```
+## MCP Config Placeholders
+
+**No placeholders needed** — the mcp.json configuration works as-is with `uvx`. It will automatically download and run the package from GitHub.
+
+Users just need:
+- `uv` installed ([install uv](https://docs.astral.sh/uv/getting-started/installation/))
+- AWS credentials configured in their environment (via `~/.aws/credentials`, environment variables, or IAM role)
+
+---
+
+**Repository:** `github.com/final000/aws-region-migration-suite`
+**MCP Server:** aws-region-migration
